@@ -103,7 +103,13 @@ spellingbe/
 
 ## 🌐 Deployment
 
-### Netlify (Recommended)
+### Render (Recommended)
+1. Follow the detailed guide in `DEPLOY_TO_RENDER.md`
+2. Or use the automated script: `./push-to-github.sh`
+3. Automatic deployment from GitHub repository
+4. Built-in HTTPS support for speech recognition
+
+### Netlify
 1. Build the project: `npm run build`
 2. Deploy the `dist/` folder to Netlify
 3. Configure custom domain if needed
