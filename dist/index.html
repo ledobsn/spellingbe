@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>English Learning Fun</title><meta name="description" content="English vocabulary learning app for elementary students"><meta name="keywords" content="english, vocabulary, learning, kids, education"><meta name="author" content="English Learning Fun"><meta property="og:title" content="English Learning Fun"><meta property="og:description" content="Learn English vocabulary with pictures and sounds"><meta property="og:type" content="website"><meta property="og:url" content="https://english-learning-fun.netlify.app"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"><style>* {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            background: linear-gradient(135deg, #FFE4B5, #FFD700, #FFA500);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        #root {
+            min-height: 100vh;
+        }
+        
+        /* Loading spinner */
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            flex-direction: column;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #8B4513;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            margin-top: 20px;
+            color: #8B4513;
+            font-size: 18px;
+            font-weight: 500;
+        }
+        
+        /* Mobile-first responsive design */
+        @media (max-width: 768px) {
+            body {
+                font-size: 14px;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            body {
+                font-size: 16px;
+            }
+        }</style><script defer="defer" src="/bundle.2e88a4c6e263f3e409e9.js"></script></head><body><div id="root"><div class="loading-spinner"><div class="spinner"></div><div class="loading-text">Loading English Learning Fun...</div></div></div></body></html>
