@@ -60,45 +60,43 @@ const FileUploadScreen = ({ onWordsUploaded, onNavigateBack, onNavigateToLearnin
       </div>
       
       <div className="card">
-        <div style={{ display: 'flex', gap: '15px', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <div className="file-upload">
-            <label htmlFor="excel-upload" className="file-label">
-              📊 Excel/CSV File
-            </label>
-            <input 
-              id="excel-upload" 
-              type="file" 
-              accept=".xlsx,.xls,.csv"
-              onChange={handleFileUpload}
-              className="file-input"
-            />
-          </div>
-          
-          <div className="file-upload">
-            <label htmlFor="word-upload" className="file-label">
-              📄 Word/Text File
-            </label>
-            <input 
-              id="word-upload" 
-              type="file" 
-              accept=".docx,.doc,.txt"
-              onChange={handleFileUpload}
-              className="file-input"
-            />
-          </div>
-          
-          <div className="file-upload">
-            <label htmlFor="image-upload" className="file-label">
-              📷 Image File
-            </label>
-            <input 
-              id="image-upload" 
-              type="file" 
-              accept="image/*"
-              onChange={handleFileUpload}
-              className="file-input"
-            />
-          </div>
+        <div className="file-upload">
+          <label htmlFor="excel-upload" className="file-label">
+            📊 Excel/CSV File
+          </label>
+          <input 
+            id="excel-upload" 
+            type="file" 
+            accept=".xlsx,.xls,.csv"
+            onChange={handleFileUpload}
+            className="file-input"
+          />
+        </div>
+        
+        <div className="file-upload">
+          <label htmlFor="word-upload" className="file-label">
+            📄 Word/Text File
+          </label>
+          <input 
+            id="word-upload" 
+            type="file" 
+            accept=".docx,.doc,.txt"
+            onChange={handleFileUpload}
+            className="file-input"
+          />
+        </div>
+        
+        <div className="file-upload">
+          <label htmlFor="image-upload" className="file-label">
+            📷 Image File
+          </label>
+          <input 
+            id="image-upload" 
+            type="file" 
+            accept="image/*"
+            onChange={handleFileUpload}
+            className="file-input"
+          />
         </div>
         
         {isProcessing && (

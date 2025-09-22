@@ -5,7 +5,6 @@ import FileUploadScreen from './components/FileUploadScreen';
 import LearningModeAScreen from './components/LearningModeAScreen';
 import LearningModeBScreen from './components/LearningModeBScreen';
 import { AudioService } from './services/AudioService';
-import { FileProcessor } from './services/FileProcessor';
 
 function App() {
   const [words, setWords] = useState([]);
@@ -29,14 +28,21 @@ function App() {
           element={
             <HomeScreen 
               onNavigateToUpload={() => navigate('/upload')}
-              onNavigateToDemo={async () => {
-                const result = await FileProcessor.loadSampleWords();
-                if (result.success) {
-                  setWords(result.words);
-                  navigate('/learning-a');
-                } else {
-                  alert('Failed to load sample words: ' + result.error);
-                }
+              onNavigateToDemo={() => {
+                const sampleWords = [
+                  { id: '1', text: 'Apple', translation: 'Quả táo' },
+                  { id: '2', text: 'Cat', translation: 'Con mèo' },
+                  { id: '3', text: 'Dog', translation: 'Con chó' },
+                  { id: '4', text: 'Bird', translation: 'Con chim' },
+                  { id: '5', text: 'Fish', translation: 'Con cá' },
+                  { id: '6', text: 'Tree', translation: 'Cây' },
+                  { id: '7', text: 'Sun', translation: 'Mặt trời' },
+                  { id: '8', text: 'Moon', translation: 'Mặt trăng' },
+                  { id: '9', text: 'Star', translation: 'Ngôi sao' },
+                  { id: '10', text: 'House', translation: 'Ngôi nhà' }
+                ];
+                setWords(sampleWords);
+                navigate('/learning-a');
               }}
             />
           } 

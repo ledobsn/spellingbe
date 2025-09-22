@@ -21,10 +21,8 @@ export class AudioService {
     if (window.speechSynthesis) {
       this.voices = window.speechSynthesis.getVoices();
       
-      // Prefer Juniper voice (ChatGPT-like voice) or high-quality English voices
+      // Prefer high-quality English voices (similar to ChatGPT's natural voice)
       this.preferredVoice = this.voices.find(voice => 
-        voice.name.toLowerCase().includes('juniper')
-      ) || this.voices.find(voice => 
         voice.lang.startsWith('en') && 
         (voice.name.includes('Google') || 
          voice.name.includes('Microsoft') || 
@@ -54,14 +52,6 @@ export class AudioService {
           return;
         }
 
-        // For mobile browsers, ensure audio context is activated
-        if (window.AudioContext || window.webkitAudioContext) {
-          const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-          if (audioContext.state === 'suspended') {
-            audioContext.resume().catch(console.error);
-          }
-        }
-
         // Ensure voices are loaded
         this.loadVoices();
 
@@ -79,16 +69,10 @@ export class AudioService {
         utterance.lang = 'en-US';
         
         utterance.onend = () => resolve();
-        utterance.onerror = (event) => {
-          console.error('Speech synthesis error:', event);
-          reject(new Error('Speech synthesis failed'));
-        };
+        utterance.onerror = () => reject(new Error('Speech synthesis failed'));
         
-        // Stop any current speech before starting new one
-        window.speechSynthesis.cancel();
         window.speechSynthesis.speak(utterance);
       } catch (error) {
-        console.error('TTS error:', error);
         reject(error);
       }
     });
@@ -109,10 +93,16 @@ export class AudioService {
   static async startListening() {
     return new Promise((resolve, reject) => {
       try {
-        if (!this.recognition) {
-          reject(new Error('Speech recognition not initialized'));
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          reject(new Error('Speech recognition not supported'));
           return;
         }
+
+        this.recognition = new SpeechRecognition();
+        this.recognition.continuous = false;
+        this.recognition.interimResults = false;
+        this.recognition.lang = 'en-US';
 
         this.recognition.start();
         resolve();
@@ -139,32 +129,13 @@ export class AudioService {
     this.recognition.continuous = false;
     this.recognition.interimResults = false;
     this.recognition.lang = 'en-US';
-    this.recognition.maxAlternatives = 1;
 
     this.recognition.onresult = (event) => {
       const results = Array.from(event.results).map(result => result[0].transcript);
-      console.log('Speech recognition results:', results);
       onResults(results);
     };
 
-    this.recognition.onerror = (error) => {
-      console.error('Speech recognition error:', error);
-      if (error.error === 'not-allowed') {
-        onError(new Error('Microphone permission denied. Please allow microphone access.'));
-      } else if (error.error === 'no-speech') {
-        onError(new Error('No speech detected. Please try again.'));
-      } else {
-        onError(error);
-      }
-    };
-    
-    this.recognition.onend = () => {
-      console.log('Speech recognition ended');
-    };
-
-    this.recognition.onstart = () => {
-      console.log('Speech recognition started');
-    };
+    this.recognition.onerror = onError;
   }
 
   static cleanup() {

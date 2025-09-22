@@ -3,32 +3,18 @@ import React from 'react';
 const HomeScreen = ({ onNavigateToUpload, onNavigateToDemo }) => {
   return (
     <div className="container fade-in">
-      {/* Top Navigation */}
-      <div className="top-nav">
-        <button className="btn secondary" onClick={() => window.location.reload()}>
-          🏠 Home
-        </button>
-        <div className="text-center">
-          <div className="title">🎓 English Learning Fun!</div>
-          <div className="subtitle">Learn new words with pictures and sounds! 📚✨</div>
-        </div>
-        <div></div> {/* Empty div for spacing */}
+      <div className="text-center mb-20">
+        <div className="title">🎓 English Learning Fun!</div>
+        <div className="subtitle">Learn new words with pictures and sounds! 📚✨</div>
       </div>
-
-      {/* Floating Animals */}
-      <div className="floating-animal">🐱</div>
-      <div className="floating-animal">🐶</div>
-      <div className="floating-animal">🐰</div>
-      <div className="floating-animal">🐸</div>
-      <div className="floating-animal">🦄</div>
       
       <div className="card">
-        <div className="main-buttons">
+        <div className="text-center mb-20">
           <button className="btn" onClick={onNavigateToUpload}>
-            📁 Upload Your Words 🚀
+            📁 Upload Your Words
           </button>
           <button className="btn secondary" onClick={onNavigateToDemo}>
-            🎮 Try Demo 🎯
+            🎮 Try Demo
           </button>
         </div>
         
@@ -49,7 +35,7 @@ const HomeScreen = ({ onNavigateToUpload, onNavigateToDemo }) => {
       </div>
       
       <div className="card">
-        <h2 className="text-center mb-20" style={{ color: '#FF6B6B' }}>How it works:</h2>
+        <h2 className="text-center mb-20" style={{ color: '#8B4513' }}>How it works:</h2>
         <div className="features">
           <div className="feature-item">
             <div className="feature-icon">📄</div>

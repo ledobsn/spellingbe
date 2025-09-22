@@ -18,62 +18,6 @@ const LearningModeBScreen = ({ words, onNavigateBack, onNavigateToModeA }) => {
 
   useEffect(() => {
     AudioService.initialize();
-    
-    const handleSpeechResults = (results) => {
-      if (results.length > 0) {
-        const spokenText = results[0].toLowerCase().trim();
-        const wordLetters = currentWord.text.toLowerCase().split('');
-        
-        console.log('Spoken text:', spokenText);
-        console.log('Word letters:', wordLetters);
-        
-        // Extract individual letters from spoken text
-        // Handle English spelling where users say letters like "A B C" or "a b c"
-        const spokenLetters = spokenText.replace(/[^a-z\s]/g, '').split(/\s+/).filter(letter => letter.length > 0);
-        
-        // If no spaces found, try to split by individual characters
-        if (spokenLetters.length === 1 && spokenLetters[0].length > 1) {
-          const singleLetters = spokenLetters[0].split('');
-          spokenLetters.splice(0, 1, ...singleLetters);
-        }
-        
-        console.log('Processed spoken letters:', spokenLetters);
-        
-        // Compare each letter position
-        const newCorrectLetters = wordLetters.map((letter, index) => {
-          return spokenLetters[index] === letter;
-        });
-        
-        console.log('Correct letters:', newCorrectLetters);
-        console.log('User spelling:', spokenLetters);
-        
-        setCorrectLetters(newCorrectLetters);
-        setUserSpelling(spokenLetters);
-        setShowResults(true);
-        setAttempts(prev => prev + 1);
-        
-        // Update total score
-        const currentCorrect = newCorrectLetters.filter(correct => correct).length;
-        setTotalScore(prev => prev + currentCorrect);
-        setTotalLetters(prev => prev + currentWord.text.length);
-        
-        // Play feedback sound
-        const allCorrect = newCorrectLetters.every(correct => correct);
-        if (allCorrect) {
-          AudioService.playSuccessSound();
-        } else {
-          AudioService.playErrorSound();
-        }
-      }
-      setIsListening(false);
-    };
-
-    const handleSpeechError = (error) => {
-      console.error('Speech recognition error:', error);
-      setIsListening(false);
-      alert('Failed to recognize speech. Please try again.');
-    };
-
     AudioService.setupVoiceRecognition(
       handleSpeechResults,
       handleSpeechError
@@ -82,7 +26,7 @@ const LearningModeBScreen = ({ words, onNavigateBack, onNavigateToModeA }) => {
     return () => {
       AudioService.cleanup();
     };
-  }, [currentWord]);
+  }, []);
 
   useEffect(() => {
     if (currentWord) {
@@ -105,33 +49,63 @@ const LearningModeBScreen = ({ words, onNavigateBack, onNavigateToModeA }) => {
     setHasPlayed(false);
   };
 
+  const handleSpeechResults = (results) => {
+    if (results.length > 0) {
+      const spokenText = results[0].toLowerCase().trim();
+      const wordLetters = currentWord.text.toLowerCase().split('');
+      
+      // Extract individual letters from spoken text (handle spaces and special characters)
+      // For English spelling, we expect users to say letters like "A, B, C" or "a, b, c"
+      const spokenLetters = spokenText.replace(/[^a-z]/g, '').split('');
+      
+      // Compare each letter position
+      const newCorrectLetters = wordLetters.map((letter, index) => {
+        return spokenLetters[index] === letter;
+      });
+      
+      setCorrectLetters(newCorrectLetters);
+      setUserSpelling(spokenLetters);
+      setShowResults(true);
+      setAttempts(prev => prev + 1);
+      
+      // Update total score
+      const currentCorrect = newCorrectLetters.filter(correct => correct).length;
+      setTotalScore(prev => prev + currentCorrect);
+      setTotalLetters(prev => prev + currentWord.text.length);
+      
+      // Play feedback sound
+      const allCorrect = newCorrectLetters.every(correct => correct);
+      if (allCorrect) {
+        AudioService.playSuccessSound();
+      } else {
+        AudioService.playErrorSound();
+      }
+    }
+    setIsListening(false);
+  };
+
+  const handleSpeechError = (error) => {
+    console.error('Speech recognition error:', error);
+    setIsListening(false);
+    alert('Failed to recognize speech. Please try again.');
+  };
 
   const handleStartListening = async () => {
     setIsListening(true);
     setShowResults(false);
     
-    // Check if microphone permission is granted
+    // First, speak the word letter by letter to guide the user
     try {
-      await navigator.mediaDevices.getUserMedia({ audio: true });
+      await AudioService.speakLetterByLetter(currentWord.text);
     } catch (error) {
-      alert('Please allow microphone access to use speech recognition. You can enable it in your browser settings.');
-      setIsListening(false);
-      return;
+      console.log('Could not speak letters, continuing with recording...');
     }
     
-    // For mobile browsers, ensure audio context is activated
-    if (window.AudioContext || window.webkitAudioContext) {
-      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioContext.state === 'suspended') {
-        await audioContext.resume();
-      }
-    }
-    
-    // Start listening for user's spelling (no auto-speak)
+    // Then start listening for user's spelling
     try {
       await AudioService.startListening();
     } catch (error) {
-      alert('Speech recognition not supported in your browser or microphone access denied');
+      alert('Speech recognition not supported in your browser');
       setIsListening(false);
     }
   };
@@ -150,7 +124,7 @@ const LearningModeBScreen = ({ words, onNavigateBack, onNavigateToModeA }) => {
     } catch (error) {
       alert('Failed to play audio');
     } finally {
-      setIsPlayingAudio(false);
+      setTimeout(() => setIsPlayingAudio(false), 2000);
     }
   };
 
@@ -163,7 +137,7 @@ const LearningModeBScreen = ({ words, onNavigateBack, onNavigateToModeA }) => {
     } catch (error) {
       alert('Failed to play letter-by-letter audio');
     } finally {
-      setIsPlayingAudio(false);
+      setTimeout(() => setIsPlayingAudio(false), 3000);
     }
   };
 
@@ -194,21 +168,21 @@ const LearningModeBScreen = ({ words, onNavigateBack, onNavigateToModeA }) => {
   };
 
   const renderLetterBoxes = () => {
-    // Only show the letters that the user spoke, not the original word
-    const maxLetters = Math.max(userSpelling.length, currentWord.text.length);
-    
-    return Array.from({ length: maxLetters }, (_, index) => {
-      const userLetter = userSpelling[index] || '';
+    return currentWord.text.split('').map((letter, index) => {
       const isCorrect = showResults ? correctLetters[index] : null;
+      const userLetter = showResults && userSpelling[index] ? userSpelling[index] : '';
       
       return (
         <div
           key={index}
           className={`letter-box ${isCorrect === true ? 'correct' : ''} ${isCorrect === false ? 'incorrect' : ''}`}
         >
-          <div className="spoken-letter">
-            {userLetter ? userLetter.toUpperCase() : '?'}
-          </div>
+          <div className="original-letter">{letter.toUpperCase()}</div>
+          {showResults && (
+            <div className="spoken-letter">
+              {userLetter ? userLetter.toUpperCase() : '?'}
+            </div>
+          )}
         </div>
       );
     });
@@ -216,20 +190,11 @@ const LearningModeBScreen = ({ words, onNavigateBack, onNavigateToModeA }) => {
 
   return (
     <div className="container fade-in">
-      {/* Top Navigation */}
-      <div className="top-nav">
-        <button className="btn secondary" onClick={onNavigateBack}>
-          🏠 Home
-        </button>
-        <div className="text-center">
-          <div className="title">🎤 Practice Spelling 🎯</div>
-          <div className="subtitle">
-            Word {currentWordIndex + 1} of {words.length} ✨
-          </div>
+      <div className="text-center mb-20">
+        <div className="title">🎤 Practice Spelling</div>
+        <div className="subtitle">
+          Word {currentWordIndex + 1} of {words.length}
         </div>
-        <button className="btn secondary" onClick={onNavigateToModeA}>
-          🖼️ Picture Mode
-        </button>
       </div>
 
       <div className="progress-container">
@@ -245,19 +210,24 @@ const LearningModeBScreen = ({ words, onNavigateBack, onNavigateToModeA }) => {
       </div>
 
       <div className="card">
-        <div className="word-display">
-          <div className="word-text" style={{ fontSize: '2rem', color: '#FF6B6B', opacity: 0.8 }}>
-            🎧 Listen carefully and spell the word! 🎯
+        {!showResults && (
+          <div className="word-display">
+            <div className="word-text" style={{ fontSize: '2rem', color: '#8B4513', opacity: 0.7 }}>
+              Listen carefully and spell the word!
+            </div>
+            <div className="translation-text">{currentWord?.translation}</div>
           </div>
-        </div>
+        )}
 
-        <div className="letter-boxes" style={{ minHeight: '120px' }}>
-          {showResults && renderLetterBoxes()}
-        </div>
+        {showResults && (
+          <div className="letter-boxes">
+            {renderLetterBoxes()}
+          </div>
+        )}
 
         <div className="audio-controls">
           <button
-            className={`btn ${isPlayingAudio ? 'secondary' : ''}`}
+            className="btn"
             onClick={handleSpeakWord}
             disabled={isPlayingAudio}
           >
@@ -265,38 +235,35 @@ const LearningModeBScreen = ({ words, onNavigateBack, onNavigateToModeA }) => {
           </button>
 
           <button
-            className={`btn ${isListening ? 'secondary' : ''}`}
-            onClick={isListening ? handleStopListening : handleStartListening}
+            className="btn secondary"
+            onClick={handleSpeakLetterByLetter}
             disabled={isPlayingAudio}
           >
-            {isListening ? '🛑 Stop Recording' : '🎤 Start Spelling'}
+            {isPlayingAudio ? '🔤 Playing...' : '🔤 Spell Letter by Letter'}
           </button>
         </div>
 
-
-        <div className="nav-controls">
-          <button
-            className="btn secondary"
-            onClick={handlePreviousWord}
-            disabled={currentWordIndex === 0}
-          >
-            ← Previous
-          </button>
-
-          <button className="btn" onClick={handleNextWord}>
-            Next →
-          </button>
-        </div>
+        {hasPlayed && !showResults && (
+          <div className="text-center mt-20">
+            <button
+              className={`btn ${isListening ? 'secondary' : ''}`}
+              onClick={isListening ? handleStopListening : handleStartListening}
+              disabled={isPlayingAudio}
+            >
+              {isListening ? '🛑 Stop Recording' : '🎤 Start Spelling'}
+            </button>
+          </div>
+        )}
 
         {showResults && (
           <div className="results-container">
-            <div className="results-title">🎯 Your Spelling Result:</div>
+            <div className="results-title">Your Spelling:</div>
             <div className="results-text">
               {userSpelling.join('').toUpperCase()}
             </div>
             <div className="score-container">
               <div className="score-text">
-                Correct: {correctLetters.filter(correct => correct).length} / {currentWord.text.length}
+                Current: {correctLetters.filter(correct => correct).length} / {currentWord.text.length}
               </div>
               <div className="score-percentage">
                 {Math.round((correctLetters.filter(correct => correct).length / currentWord.text.length) * 100)}%
@@ -316,6 +283,28 @@ const LearningModeBScreen = ({ words, onNavigateBack, onNavigateToModeA }) => {
           </div>
         )}
 
+        <div className="nav-controls">
+          <button
+            className="btn secondary"
+            onClick={handlePreviousWord}
+            disabled={currentWordIndex === 0}
+          >
+            ← Previous
+          </button>
+
+          <button className="btn" onClick={handleNextWord}>
+            Next →
+          </button>
+        </div>
+
+        <div className="text-center mt-20">
+          <button className="btn secondary" onClick={onNavigateToModeA}>
+            🖼️ Try Picture Mode
+          </button>
+          <button className="btn secondary" onClick={onNavigateBack}>
+            🏠 Home
+          </button>
+        </div>
       </div>
     </div>
   );
