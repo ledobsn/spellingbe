@@ -1,193 +1,158 @@
-// Web-compatible audio service using Web APIs
+/**
+ * Phát âm bằng Web Speech API (speechSynthesis).
+ * Miễn phí, có sẵn trong trình duyệt, chạy được offline với giọng cài trong máy.
+ */
+
+const PREFERRED_LANGS = ['en-GB', 'en-US', 'en-AU', 'en'];
+
 export class AudioService {
   static voices = [];
-  static preferredVoice = null;
+  static ready = false;
+
+  static supported() {
+    return typeof window !== 'undefined' && 'speechSynthesis' in window;
+  }
 
   static async initialize() {
-    // Load available voices
-    this.loadVoices();
-    
-    // Wait for voices to load if needed
-    if (window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
-      window.speechSynthesis.onvoiceschanged = () => {
-        this.loadVoices();
-      };
-    }
-    
-    return Promise.resolve();
+    if (!this.supported()) return false;
+    await this.loadVoices();
+    this.ready = true;
+    return true;
   }
 
+  /** Chrome nạp giọng bất đồng bộ; đợi sự kiện voiceschanged, tối đa 2 giây. */
   static loadVoices() {
-    if (window.speechSynthesis) {
-      this.voices = window.speechSynthesis.getVoices();
-      
-      // Prefer high-quality English voices (similar to ChatGPT's natural voice)
-      this.preferredVoice = this.voices.find(voice => 
-        voice.lang.startsWith('en') && 
-        (voice.name.includes('Google') || 
-         voice.name.includes('Microsoft') || 
-         voice.name.includes('Alex') ||
-         voice.name.includes('Samantha') ||
-         voice.name.includes('Daniel') ||
-         voice.name.includes('Karen') ||
-         voice.name.includes('Moira') ||
-         voice.name.includes('Tessa') ||
-         voice.name.includes('Victoria') ||
-         voice.name.includes('Fiona') ||
-         voice.name.includes('Serena') ||
-         voice.name.includes('Zira') ||
-         voice.name.includes('Hazel') ||
-         voice.name.includes('Susan') ||
-         voice.name.includes('Tom') ||
-         voice.name.includes('Veena'))
-      ) || this.voices.find(voice => voice.lang.startsWith('en')) || this.voices[0];
-    }
-  }
-
-  static async speakText(text) {
-    return new Promise((resolve, reject) => {
-      try {
-        if (!('speechSynthesis' in window)) {
-          reject(new Error('Speech synthesis not supported'));
-          return;
-        }
-
-        // Ensure voices are loaded
-        this.loadVoices();
-
-        const utterance = new SpeechSynthesisUtterance(text);
-        
-        // Use the best available voice (similar to modern AI voices)
-        if (this.preferredVoice) {
-          utterance.voice = this.preferredVoice;
-        }
-        
-        // Optimize speech parameters for clarity and naturalness (like ChatGPT)
-        utterance.rate = 0.8; // Natural speaking speed
-        utterance.pitch = 1.0; // Natural pitch
-        utterance.volume = 1.0; // Full volume
-        utterance.lang = 'en-US';
-        
-        utterance.onend = () => resolve();
-        utterance.onerror = () => reject(new Error('Speech synthesis failed'));
-        
-        window.speechSynthesis.speak(utterance);
-      } catch (error) {
-        reject(error);
+    return new Promise((resolve) => {
+      const read = () => window.speechSynthesis.getVoices() || [];
+      const initial = read();
+      if (initial.length) {
+        this.voices = initial;
+        resolve(this.voices);
+        return;
       }
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        this.voices = read();
+        resolve(this.voices);
+      };
+      window.speechSynthesis.addEventListener('voiceschanged', finish, { once: true });
+      setTimeout(finish, 2000);
     });
   }
 
-  static async speakLetterByLetter(text) {
-    try {
-      const letters = text.split('');
-      for (let i = 0; i < letters.length; i++) {
-        await new Promise(resolve => setTimeout(resolve, 800)); // Wait between letters
-        await this.speakText(letters[i]);
-      }
-    } catch (error) {
-      console.error('TTS letter-by-letter error:', error);
-    }
+  /** Chỉ các giọng tiếng Anh — giọng tiếng Việt đọc sai hoàn toàn từ tiếng Anh. */
+  static englishVoices() {
+    return this.voices.filter((v) => /^en([-_]|$)/i.test(v.lang));
   }
 
-  static async startListening() {
-    return new Promise((resolve, reject) => {
-      try {
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRecognition) {
-          reject(new Error('Speech recognition not supported'));
-          return;
-        }
+  static pickVoice(voiceURI) {
+    const en = this.englishVoices();
+    if (voiceURI) {
+      const exact = en.find((v) => v.voiceURI === voiceURI);
+      if (exact) return exact;
+    }
+    for (const lang of PREFERRED_LANGS) {
+      const hit = en.find((v) => v.lang.toLowerCase().startsWith(lang.toLowerCase()));
+      if (hit) return hit;
+    }
+    return en[0] || null;
+  }
 
-        this.recognition = new SpeechRecognition();
-        this.recognition.continuous = false;
-        this.recognition.interimResults = false;
-        this.recognition.lang = 'en-US';
+  static cancel() {
+    if (this.supported()) window.speechSynthesis.cancel();
+  }
 
-        this.recognition.start();
-        resolve();
-      } catch (error) {
-        reject(error);
+  static speak(text, { rate = 0.85, voiceURI = null, pitch = 1 } = {}) {
+    if (!this.supported()) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const voice = this.pickVoice(voiceURI);
+      if (voice) {
+        u.voice = voice;
+        u.lang = voice.lang;
+      } else {
+        u.lang = 'en-US';
       }
+      u.rate = rate;
+      u.pitch = pitch;
+      let settled = false;
+      const done = (ok) => {
+        if (settled) return;
+        settled = true;
+        resolve(ok);
+      };
+      u.onend = () => done(true);
+      u.onerror = () => done(false);
+      // Một số máy không bắn onend; tự giải phóng sau khi ước lượng đủ thời gian đọc.
+      setTimeout(() => done(true), 1200 + text.length * 140);
+      window.speechSynthesis.speak(u);
     });
   }
 
-  static async stopListening() {
-    if (this.recognition) {
-      this.recognition.stop();
-    }
+  /**
+   * Đọc đánh vần từng chữ cái. Dùng dấu chấm để ép bộ đọc ngắt giữa các chữ,
+   * nếu không "C A T" sẽ bị đọc dính thành một từ.
+   */
+  static async speakLetters(text, opts = {}) {
+    const chars = text.toUpperCase().split('');
+    const spoken = chars
+      .map((c) => {
+        if (c === ' ') return 'space.';
+        if (c === '-') return 'hyphen.';
+        return `${c}.`;
+      })
+      .join(' ');
+    return this.speak(spoken, { ...opts, rate: Math.min(opts.rate ?? 0.85, 0.75) });
   }
 
-  static setupVoiceRecognition(onResults, onError) {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      console.warn('Speech recognition not supported');
-      return;
+  /** Phát âm theo cài đặt: đọc cả từ / đọc cả từ rồi đánh vần / im lặng. */
+  static async speakWord(text, settings) {
+    const { speech = 'word', rate = 0.85, voiceURI = null } = settings || {};
+    if (speech === 'off') return false;
+    await this.speak(text, { rate, voiceURI });
+    if (speech === 'wordAndLetters') {
+      await this.speakLetters(text, { rate, voiceURI });
     }
-
-    this.recognition = new SpeechRecognition();
-    this.recognition.continuous = false;
-    this.recognition.interimResults = false;
-    this.recognition.lang = 'en-US';
-
-    this.recognition.onresult = (event) => {
-      const results = Array.from(event.results).map(result => result[0].transcript);
-      onResults(results);
-    };
-
-    this.recognition.onerror = onError;
+    return true;
   }
 
-  static cleanup() {
-    if (this.recognition) {
-      this.recognition.stop();
-      this.recognition = null;
-    }
-  }
+  /* --- âm báo đúng/sai bằng WebAudio, không cần file mp3 --- */
 
-  static playSuccessSound() {
-    // Create a simple success sound using Web Audio API
+  static ctx = null;
+
+  static tone(freqs, duration = 0.12) {
     try {
-      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-      const oscillator = audioContext.createOscillator();
-      const gainNode = audioContext.createGain();
-      
-      oscillator.connect(gainNode);
-      gainNode.connect(audioContext.destination);
-      
-      oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
-      oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.1);
-      
-      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
-      
-      oscillator.start(audioContext.currentTime);
-      oscillator.stop(audioContext.currentTime + 0.3);
-    } catch (error) {
-      console.error('Error playing success sound:', error);
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      this.ctx = this.ctx || new Ctx();
+      const ctx = this.ctx;
+      if (ctx.state === 'suspended') ctx.resume();
+      freqs.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = f;
+        const start = ctx.currentTime + i * duration;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.22, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      });
+    } catch {
+      /* không có WebAudio thì bỏ qua tiếng, phần còn lại vẫn chạy */
     }
   }
 
-  static playErrorSound() {
-    // Create a simple error sound using Web Audio API
-    try {
-      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-      const oscillator = audioContext.createOscillator();
-      const gainNode = audioContext.createGain();
-      
-      oscillator.connect(gainNode);
-      gainNode.connect(audioContext.destination);
-      
-      oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
-      oscillator.frequency.setValueAtTime(150, audioContext.currentTime + 0.1);
-      
-      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
-      
-      oscillator.start(audioContext.currentTime);
-      oscillator.stop(audioContext.currentTime + 0.3);
-    } catch (error) {
-      console.error('Error playing error sound:', error);
-    }
+  static success() {
+    this.tone([523.25, 659.25, 783.99], 0.13);
+  }
+
+  static failure() {
+    this.tone([311.13, 233.08], 0.18);
   }
 }

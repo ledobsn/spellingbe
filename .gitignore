@@ -41,3 +41,6 @@ coverage/
 # Temporary folders
 tmp/
 temp/
+
+# Ảnh chụp màn hình do e2e.mjs sinh ra
+0*.png

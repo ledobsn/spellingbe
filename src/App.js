@@ -1,85 +1,111 @@
-import React, { useState, useEffect } from 'react';
-import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import React, { useCallback, useEffect, useState } from 'react';
 import HomeScreen from './components/HomeScreen';
-import FileUploadScreen from './components/FileUploadScreen';
-import LearningModeAScreen from './components/LearningModeAScreen';
-import LearningModeBScreen from './components/LearningModeBScreen';
+import PracticeScreen from './components/PracticeScreen';
+import ResultScreen from './components/ResultScreen';
+import WordManager from './components/WordManager';
+import SettingsScreen from './components/SettingsScreen';
 import { AudioService } from './services/AudioService';
+import { History, Settings, WordRepo } from './services/WordStore';
 
-function App() {
-  const [words, setWords] = useState([]);
-  const navigate = useNavigate();
-  const location = useLocation();
+/** Trộn ngẫu nhiên (Fisher–Yates) rồi lấy n từ đầu. */
+function sample(list, n) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a.slice(0, n);
+}
+
+export default function App() {
+  const [view, setView] = useState('home');
+  const [words, setWords] = useState(() => WordRepo.all());
+  const [settings, setSettings] = useState(() => Settings.load());
+  const [history, setHistory] = useState(() => History.load());
+  const [session, setSession] = useState(null); // { words, mode }
+  const [results, setResults] = useState(null);
 
   useEffect(() => {
-    // Initialize audio service
     AudioService.initialize();
   }, []);
 
-  const handleWordsUploaded = (uploadedWords) => {
-    setWords(uploadedWords);
-  };
+  const reloadWords = useCallback(() => setWords(WordRepo.all()), []);
+
+  const updateSettings = useCallback((patch) => {
+    setSettings(Settings.save(patch));
+  }, []);
+
+  const start = useCallback(({ pool, size, mode }) => {
+    setResults(null);
+    setSession({ words: sample(pool, Math.min(size, pool.length)), mode });
+    setView('practice');
+  }, []);
+
+  const finish = useCallback((res) => {
+    const correct = res.filter((r) => r.correct).length;
+    History.add({ total: res.length, correct });
+    setHistory(History.load());
+    setResults(res);
+    setView('result');
+  }, []);
+
+  const retryWrong = useCallback(
+    (wrongWords) => {
+      setResults(null);
+      setSession({ words: sample(wrongWords, wrongWords.length), mode: session?.mode || 'picture' });
+      setView('practice');
+    },
+    [session]
+  );
+
+  if (view === 'practice' && session) {
+    return (
+      <PracticeScreen
+        key={session.words.map((w) => w.id).join('|')}
+        words={session.words}
+        mode={session.mode}
+        settings={settings}
+        onFinish={finish}
+        onExit={() => {
+          AudioService.cancel();
+          setView('home');
+        }}
+      />
+    );
+  }
+
+  if (view === 'result' && results) {
+    return (
+      <ResultScreen
+        results={results}
+        settings={settings}
+        onRetryWrong={retryWrong}
+        onHome={() => setView('home')}
+      />
+    );
+  }
+
+  if (view === 'manage') {
+    return <WordManager words={words} onChanged={reloadWords} onBack={() => setView('home')} />;
+  }
+
+  if (view === 'settings') {
+    return (
+      <SettingsScreen
+        settings={settings}
+        onChange={updateSettings}
+        onBack={() => setView('home')}
+      />
+    );
+  }
 
   return (
-    <div className="App">
-      <Routes>
-        <Route 
-          path="/" 
-          element={
-            <HomeScreen 
-              onNavigateToUpload={() => navigate('/upload')}
-              onNavigateToDemo={() => {
-                const sampleWords = [
-                  { id: '1', text: 'Apple', translation: 'Quả táo' },
-                  { id: '2', text: 'Cat', translation: 'Con mèo' },
-                  { id: '3', text: 'Dog', translation: 'Con chó' },
-                  { id: '4', text: 'Bird', translation: 'Con chim' },
-                  { id: '5', text: 'Fish', translation: 'Con cá' },
-                  { id: '6', text: 'Tree', translation: 'Cây' },
-                  { id: '7', text: 'Sun', translation: 'Mặt trời' },
-                  { id: '8', text: 'Moon', translation: 'Mặt trăng' },
-                  { id: '9', text: 'Star', translation: 'Ngôi sao' },
-                  { id: '10', text: 'House', translation: 'Ngôi nhà' }
-                ];
-                setWords(sampleWords);
-                navigate('/learning-a');
-              }}
-            />
-          } 
-        />
-        <Route 
-          path="/upload" 
-          element={
-            <FileUploadScreen 
-              onWordsUploaded={handleWordsUploaded}
-              onNavigateBack={() => navigate('/')}
-              onNavigateToLearning={(mode) => navigate(`/learning-${mode}`)}
-            />
-          } 
-        />
-        <Route 
-          path="/learning-a" 
-          element={
-            <LearningModeAScreen 
-              words={words}
-              onNavigateBack={() => navigate('/')}
-              onNavigateToModeB={() => navigate('/learning-b')}
-            />
-          } 
-        />
-        <Route 
-          path="/learning-b" 
-          element={
-            <LearningModeBScreen 
-              words={words}
-              onNavigateBack={() => navigate('/')}
-              onNavigateToModeA={() => navigate('/learning-a')}
-            />
-          } 
-        />
-      </Routes>
-    </div>
+    <HomeScreen
+      words={words}
+      history={history}
+      onStart={start}
+      onManage={() => setView('manage')}
+      onSettings={() => setView('settings')}
+    />
   );
 }
-
-export default App;
