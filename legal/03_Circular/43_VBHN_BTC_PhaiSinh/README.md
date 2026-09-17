@@ -29,4 +29,4 @@
 |---|---|---|---|
 | *(chưa bóc tách)* | | | |
 
-> Khung bóc tách rule: [`../../docs/10-phap-ly/04-business-rule-catalog.md`](../../docs/10-phap-ly/04-business-rule-catalog.md)
+> Khung bóc tách rule: [`../../../docs/10-phap-ly/04-business-rule-catalog.md`](../../../docs/10-phap-ly/04-business-rule-catalog.md)

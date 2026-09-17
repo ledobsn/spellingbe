@@ -28,6 +28,18 @@ mới, `PATCH` = chỉnh sửa nội dung nhỏ.
   Operational Parameters) kèm README metadata cho từng nhóm văn bản.
 - `glossary.md`, `CONTRIBUTING.md`.
 
+### Hoàn thiện
+- `03-kien-truc`: bảo mật (threat model, phòng thủ nhiều lớp, kiểm soát đặc thù chứng khoán),
+  HA/DR (RTO/RPO theo tier, suy giảm có kiểm soát, quy trình chuyển đổi site, lịch diễn tập),
+  lựa chọn công nghệ và ràng buộc kỹ thuật bắt buộc.
+- `04-api`: quy ước API, API lệnh cơ sở, API tài khoản/tiền/danh mục, API phái sinh (gồm nhánh
+  chuyển giao vật chất TPCP), streaming WebSocket, danh mục mã lỗi.
+- `05-du-lieu`: ERD 6 miền, từ điển dữ liệu, dữ liệu tham chiếu và quy trình nạp SOD.
+- `06-van-hanh`: lịch phiên & 15 job SOD / 17 job EOD, runbook 8 tình huống sự cố, giám sát & SLO,
+  quy trình phát hành và rollback.
+- `07-kiem-thu`: chiến lược kiểm thử và 40+ kịch bản UAT theo 7 nhóm nghiệp vụ.
+- `08-mau-bieu`, `09-adr`: template và ADR-0001 → ADR-0005.
+
 ### Ghi chú
 - Mốc rà soát hiệu lực văn bản: **18/09/2026**. Baseline đang ở trạng thái *chờ Bộ phận Tuân thủ ký xác nhận*.
 - Ghi nhận khác biệt kiến trúc settlement engine phái sinh: HĐTL chỉ số thanh toán bằng tiền (T+1) so với

@@ -1,5 +1,10 @@
 # SpellingBe - English Learning App
 
+> ℹ️ **Repository này còn chứa bộ tài liệu hệ thống giao dịch chứng khoán cơ sở & phái sinh (TRS)**
+> — xem [`docs/`](docs/) (tài liệu nghiệp vụ, kiến trúc, API, vận hành) và [`legal/`](legal/) (kho văn bản pháp lý).
+> Hai phần độc lập với ứng dụng SpellingBe bên dưới và có thể tách thành repository riêng
+> (`git subtree split --prefix=docs`).
+
 A web application for elementary students to learn English vocabulary through interactive flashcards and spelling practice.
 
 ## 🌟 Features
