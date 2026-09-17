@@ -21,4 +21,14 @@ mới, `PATCH` = chỉnh sửa nội dung nhỏ.
 - `07-kiem-thu`: chiến lược kiểm thử, kịch bản UAT.
 - `08-mau-bieu`: template ADR, BRD, user story, test case.
 - `09-adr`: ADR-0001 → ADR-0005.
+- `10-phap-ly`: **Legal Baseline** (bảng master 15 văn bản, chuỗi baseline cơ sở & phái sinh, ưu tiên
+  đọc P0/P1/P2), phân lớp 4 tầng quy định + 5 nhóm business rule, mô hình tham số theo `effective_date`
+  và khả năng replay lịch sử, cấu trúc lưu trữ văn bản, khung Business Rule Catalog, nhật ký rà soát.
+- `/legal`: cây thư mục kho văn bản gốc (Law / Decree / Circular / Surveillance / VSDC / Exchange /
+  Operational Parameters) kèm README metadata cho từng nhóm văn bản.
 - `glossary.md`, `CONTRIBUTING.md`.
+
+### Ghi chú
+- Mốc rà soát hiệu lực văn bản: **18/09/2026**. Baseline đang ở trạng thái *chờ Bộ phận Tuân thủ ký xác nhận*.
+- Ghi nhận khác biệt kiến trúc settlement engine phái sinh: HĐTL chỉ số thanh toán bằng tiền (T+1) so với
+  HĐTL trái phiếu Chính phủ chuyển giao vật chất, DVP (E+3) — hai luồng xử lý tách biệt.

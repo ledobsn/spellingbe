@@ -119,6 +119,11 @@ khách hàng thiếu tiền tại ngày T+2 (chuyển sang tài khoản tự doa
 
 ## 5. Khung pháp lý cần tuân thủ
 
+> 📌 **Bộ văn bản chính thức đang áp dụng (Legal Baseline) nằm tại
+> [`../10-phap-ly/01-legal-baseline.md`](../10-phap-ly/01-legal-baseline.md)** — đã lọc theo nguyên tắc
+> "ưu tiên văn bản hợp nhất mới nhất, giữ văn bản gốc + sửa đổi khi chưa hợp nhất", có mức ưu tiên đọc
+> P0/P1/P2 cho từng đội. Bảng dưới đây chỉ là **bản đồ tra cứu theo chủ đề**, không thay thế baseline.
+
 | Văn bản | Nội dung liên quan |
 |---|---|
 | Luật Chứng khoán 54/2019/QH14 | Khung pháp lý tổng thể |
@@ -135,8 +140,11 @@ khách hàng thiếu tiền tại ngày T+2 (chuyển sang tài khoản tự doa
 | Luật Phòng, chống rửa tiền 14/2022/QH15 + NĐ 19/2023/NĐ-CP | KYC, sàng lọc, báo cáo giao dịch đáng ngờ |
 | Luật An toàn thông tin mạng, Nghị định 13/2023/NĐ-CP | Bảo vệ dữ liệu cá nhân |
 
-> Danh sách này là *bản đồ tra cứu*, không thay thế ý kiến pháp lý. Bộ phận Tuân thủ chịu trách nhiệm
-> rà soát hiệu lực văn bản trước mỗi baseline.
+> Danh sách này là *bản đồ tra cứu theo chủ đề*, không thay thế ý kiến pháp lý và không thay thế
+> [Legal Baseline](../10-phap-ly/01-legal-baseline.md). Nhiều văn bản trong bảng đã có **bản hợp nhất
+> mới hơn** (ví dụ: Luật Chứng khoán → 24/VBHN-VPQH; NĐ 158/2020 → 16/VBHN-BTC; TT 58/2021 → 43/VBHN-BTC;
+> TT 119/2020 → 45/VBHN-BTC; TT 121/2020 → 42/VBHN-BTC). Bộ phận Tuân thủ chịu trách nhiệm rà soát hiệu
+> lực trước mỗi baseline — xem [`../10-phap-ly/05-nhat-ky-ra-soat.md`](../10-phap-ly/05-nhat-ky-ra-soat.md).
 
 ## 6. Hàm ý thiết kế rút ra
 

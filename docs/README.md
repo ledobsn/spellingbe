@@ -28,6 +28,7 @@ bằng Git, review qua Pull Request, không dùng file nhị phân khi có thể
 | [`07-kiem-thu/`](07-kiem-thu/) | Chiến lược kiểm thử, kịch bản UAT | QA, Nghiệp vụ |
 | [`08-mau-bieu/`](08-mau-bieu/) | Template BRD, ADR, user story, test case | Tất cả |
 | [`09-adr/`](09-adr/) | Architecture Decision Records — các quyết định kiến trúc đã chốt | SA, Tech Lead |
+| [`10-phap-ly/`](10-phap-ly/) | **Legal Baseline** — bộ văn bản nền tảng, phân lớp rule, mô hình tham số theo hiệu lực, business rule catalog | Tuân thủ, BA, SA |
 | [`glossary.md`](glossary.md) | Từ điển thuật ngữ nghiệp vụ & kỹ thuật (Việt – Anh) | Tất cả |
 
 ## 2. Lộ trình đọc đề xuất
@@ -42,11 +43,14 @@ flowchart LR
     D --> G[06 Vận hành]
     C --> H[07 Kiểm thử]
     D --> I[09 ADR]
+    J[10 Pháp lý] --> B
+    J --> C
 ```
 
 - **Người mới (dev/QA):** `00-tong-quan/01` → `glossary.md` → `01-nghiep-vu/01` → `03-kien-truc/01`.
 - **Nghiệp vụ / vận hành:** `01-nghiep-vu/*` → `06-van-hanh/01` → `07-kiem-thu/02`.
 - **Đối tác tích hợp:** `04-api/01` → `04-api/02..05` → `04-api/06`.
+- **Tuân thủ / pháp chế:** `10-phap-ly/01` → `10-phap-ly/02` → `10-phap-ly/04` → `01-nghiep-vu/11`.
 
 ## 3. Quy ước
 
@@ -97,6 +101,8 @@ git push git@github.com:<org>/trs-docs.git trs-docs:main
 ---
 
 > **Lưu ý pháp lý:** Các thông số thị trường (biên độ, bước giá, tỷ lệ ký quỹ, giới hạn vị thế,
-> chu kỳ thanh toán…) trích dẫn trong tài liệu là tham chiếu tại thời điểm soạn thảo và **phải
-> được cấu hình động** trong hệ thống. Trước khi triển khai, đối chiếu lại với văn bản hiện hành
-> của UBCKNN, HOSE, HNX và VSDC. Xem [`01-nghiep-vu/11-bao-cao-tuan-thu.md`](01-nghiep-vu/11-bao-cao-tuan-thu.md).
+> chu kỳ thanh toán…) trích dẫn trong tài liệu là **số minh họa tại thời điểm soạn thảo**, không phải
+> nguồn pháp lý, và **phải được cấu hình động** theo `effective_date` trong hệ thống.
+> Bộ văn bản nền tảng đang áp dụng: [`10-phap-ly/01-legal-baseline.md`](10-phap-ly/01-legal-baseline.md).
+> Văn bản gốc (PDF) lưu tại [`/legal`](../legal/). Khi có mâu thuẫn giữa tài liệu trong `/docs` và văn
+> bản trong `/legal`, **văn bản gốc thắng**.
