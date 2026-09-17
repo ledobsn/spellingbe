@@ -1,10 +1,5 @@
 # SpellingBe - English Learning App
 
-> ℹ️ **Repository này còn chứa dự án tài liệu độc lập [`sec-trading/`](sec-trading/)** — bộ tài liệu hệ thống
-> giao dịch chứng khoán cơ sở & phái sinh (TRS). Hoàn toàn tách biệt với ứng dụng SpellingBe bên dưới,
-> tự chứa như một repository riêng và có thể tách ra bất cứ lúc nào:
-> `git subtree split --prefix=sec-trading -b sec-trading`.
-
 A web application for elementary students to learn English vocabulary through interactive flashcards and spelling practice.
 
 ## 🌟 Features
